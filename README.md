@@ -6,6 +6,7 @@ Actualmente el repositorio usa una arquitectura `monorepo`:
 
 * `apps/web`: frontend Vite + React + Zustand desplegado en Firebase Hosting.
 * `apps/api`: backend Node + Fastify + WebSocket desplegado en Cloud Run, con adaptadores para Gemini y Qwen.
+* `apps/android`: aplicación Android (Capacitor + Gradle) que empaqueta el build móvil de `apps/web`.
 * `shared/realtime-protocol.d.ts`: contratos de sesión independientes del proveedor, compartidos entre frontend y backend.
 
 El proveedor se elige con `REALTIME_PROVIDER=gemini|qwen` en el backend. Gemini es el valor predeterminado; no hay cambio automático de proveedor. Consulta [configuración, transición y pruebas de Qwen](docs/realtime-providers.md).

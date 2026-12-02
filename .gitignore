@@ -33,13 +33,13 @@ firebase_service_account.json
 taste.md
 
 # Capacitor/Android local and release files
-apps/web/android/.gradle/
-apps/web/android/local.properties
-apps/web/android/**/build/
-apps/web/android/app/src/main/assets/public/
-apps/web/android/app/src/main/assets/capacitor.config.json
-apps/web/android/capacitor-cordova-android-plugins/
-apps/web/android/app/google-services.json
-apps/web/android/keystore.properties
+apps/android/.gradle/
+apps/android/local.properties
+apps/android/**/build/
+apps/android/app/src/main/assets/public/
+apps/android/app/src/main/assets/capacitor.config.json
+apps/android/capacitor-cordova-android-plugins/
+apps/android/app/google-services.json
+apps/android/keystore.properties
 *.jks
 *.keystore

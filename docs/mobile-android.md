@@ -1,6 +1,6 @@
 # Ascuita para Android
 
-La aplicación Android se genera desde `apps/web` con Capacitor. El identificador permanente de la aplicación es `app.ascuita`.
+La aplicación Android vive en `apps/android`, un workspace propio que contiene la configuración de Capacitor (`capacitor.config.ts`) y el proyecto Gradle. Empaqueta el build móvil de `apps/web` (`apps/web/dist`, generado con `vite build --mode mobile`). El identificador permanente de la aplicación es `app.ascuita`.
 
 ## Requisitos locales
 
@@ -34,7 +34,7 @@ java -version
 
    Edita `apps/web/.env.mobile` con la configuración pública de Firebase y la URL HTTPS del backend. Las variables `VITE_*` se incorporan al bundle; nunca pongas allí `GEMINI_API_KEY` ni credenciales de Firebase Admin.
 
-3. En Firebase Console registra una aplicación Android con el paquete `app.ascuita`. Descarga `google-services.json` en `apps/web/android/app/google-services.json` y añade las huellas SHA-1 y SHA-256 de debug, de la upload key y de Play App Signing. El archivo local está ignorado por Git.
+3. En Firebase Console registra una aplicación Android con el paquete `app.ascuita`. Descarga `google-services.json` en `apps/android/app/google-services.json` y añade las huellas SHA-1 y SHA-256 de debug, de la upload key y de Play App Signing. El archivo local está ignorado por Git.
 
 4. En Firebase Authentication habilita el proveedor Google. La aplicación usa autenticación nativa en Android y sincroniza la credencial con el SDK Web.
 
@@ -58,7 +58,7 @@ npm run mobile:open
 # APK debug instalable para emulador o dispositivo
 npm run mobile:apk
 
-# APK release firmado si existe android/keystore.properties
+# APK release firmado si existe apps/android/keystore.properties
 npm run mobile:apk:release
 
 # AAB release firmado para Google Play
@@ -67,15 +67,16 @@ npm run mobile:aab
 
 Los artefactos se generan en:
 
-- `apps/web/android/app/build/outputs/apk/debug/app-debug.apk`
-- `apps/web/android/app/build/outputs/apk/release/app-release.apk`
-- `apps/web/android/app/build/outputs/bundle/release/app-release.aab`
+- `apps/android/app/build/outputs/apk/debug/app-debug.apk`
+- `apps/android/app/build/outputs/apk/release/app-release.apk`
+- `apps/android/app/build/outputs/bundle/release/app-release.aab`
 
 Google Play utiliza el AAB para nuevas aplicaciones. El APK se conserva para pruebas locales, distribución directa o validación de una release.
 
 El proyecto generado contiene los iconos y splash iniciales de Capacitor como
 placeholder técnico. Antes de publicar, reemplázalos por los assets oficiales
-de Ascuita y regenera `android/app/src/main/res`.
+de Ascuita y regenera `apps/android/app/src/main/res` con `npm run icons -w apps/web`
+(los SVG de marca están en `apps/web/assets/brand`).
 
 ## Firma release
 
@@ -88,12 +89,12 @@ keytool -genkeypair -v `
   -alias ascuita-upload
 ```
 
-Copia `apps/web/android/keystore.properties.example` como `keystore.properties` y reemplaza sus valores. El archivo y el keystore están excluidos de Git. No pierdas la upload key: Play App Signing protege la clave de distribución, pero las futuras subidas necesitan esta clave.
+Copia `apps/android/keystore.properties.example` como `keystore.properties` y reemplaza sus valores. El archivo y el keystore están excluidos de Git. No pierdas la upload key: Play App Signing protege la clave de distribución, pero las futuras subidas necesitan esta clave.
 
 El `versionCode` debe aumentar en cada subida. Se puede pasar al wrapper Gradle:
 
 ```powershell
-cd apps/web/android
+cd apps/android
 .\gradlew.bat bundleRelease -PVERSION_CODE=1 -PVERSION_NAME=1.0.0
 ```
 

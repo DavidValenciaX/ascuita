@@ -3,16 +3,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
-const propertiesPath = path.resolve(
-  currentDir,
-  '..',
-  'android',
-  'keystore.properties'
-);
+const propertiesPath = path.resolve(currentDir, '..', 'keystore.properties');
 
 if (!fs.existsSync(propertiesPath)) {
   console.error(
-    'Missing apps/web/android/keystore.properties. Copy keystore.properties.example and configure the release upload key.'
+    'Missing apps/android/keystore.properties. Copy keystore.properties.example and configure the release upload key.'
   );
   process.exit(1);
 }

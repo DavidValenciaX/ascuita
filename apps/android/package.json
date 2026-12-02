@@ -1,0 +1,29 @@
+{
+  "name": "@ascuita/android",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "sync": "cap sync android",
+    "open": "cap open android",
+    "apk": "node scripts/run-gradle.mjs assembleDebug",
+    "apk:release": "node scripts/validate-release-signing.mjs && node scripts/run-gradle.mjs assembleRelease",
+    "aab": "node scripts/validate-release-signing.mjs && node scripts/run-gradle.mjs bundleRelease"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@capacitor-firebase/authentication": "^8.3.0",
+    "@capacitor/android": "^8.4.2",
+    "@capacitor/app": "^8.1.1",
+    "@capacitor/core": "^8.4.2",
+    "@capacitor/filesystem": "^8.1.2",
+    "@capacitor/share": "^8.0.1",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.4.2"
+  }
+}

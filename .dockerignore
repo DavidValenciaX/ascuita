@@ -4,7 +4,7 @@ apps/*/dist
 .git
 .github
 docs
-android
+apps/android
 coverage
 *.log
 .env

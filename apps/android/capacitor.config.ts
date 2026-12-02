@@ -1,10 +1,13 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
+// The Android app packages the mobile build of apps/web
+// (npm run build:mobile -w apps/web). This folder is itself the Gradle project.
 const config: CapacitorConfig = {
   appId: 'app.ascuita',
   appName: 'Ascuita',
-  webDir: 'dist',
+  webDir: '../web/dist',
   android: {
+    path: '.',
     allowMixedContent: false,
   },
   plugins: {

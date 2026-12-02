@@ -8,7 +8,7 @@ import { Resvg } from '@resvg/resvg-js';
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const brandDir = path.join(webDir, 'assets', 'brand');
 const publicDir = path.join(webDir, 'public');
-const resDir = path.join(webDir, 'android', 'app', 'src', 'main', 'res');
+const resDir = path.resolve(webDir, '..', 'android', 'app', 'src', 'main', 'res');
 
 const BRAND_BLUE = '#2B7AF9';
 const SPLASH_BACKGROUND = '#FFFFFF';

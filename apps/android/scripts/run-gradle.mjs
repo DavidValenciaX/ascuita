@@ -3,8 +3,14 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
-const androidDir = path.resolve(currentDir, '..', 'android');
-const executable = process.platform === 'win32' ? 'gradlew.bat' : './gradlew';
+const androidDir = path.resolve(currentDir, '..');
+// Absolute path: Windows shells may not search the current directory
+// (NoDefaultCurrentDirectoryInExePath).
+const wrapper = path.join(
+  androidDir,
+  process.platform === 'win32' ? 'gradlew.bat' : 'gradlew'
+);
+const executable = process.platform === 'win32' ? `"${wrapper}"` : wrapper;
 const result = spawnSync(executable, process.argv.slice(2), {
   cwd: androidDir,
   shell: process.platform === 'win32',
