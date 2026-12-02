@@ -143,6 +143,11 @@ jobs:
 
       - name: Smoke test deployed API
         shell: bash
+        env:
+          # A fresh revision with min-instances 0 may need a cold start first.
+          SMOKE_TEST_ATTEMPTS: 5
+          SMOKE_TEST_TIMEOUT_MS: 15000
+          SMOKE_TEST_RETRY_DELAY_MS: 5000
         run: |
           SERVICE_URL=$(gcloud run services describe "${CLOUD_RUN_SERVICE}" \
             --project "${GCP_PROJECT_ID}" \
