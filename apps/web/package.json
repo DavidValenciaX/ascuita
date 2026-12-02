@@ -8,6 +8,7 @@
     "build": "vite build",
     "build:mobile": "node scripts/validate-mobile-env.mjs && vite build --mode mobile",
     "preview": "vite preview",
+    "icons": "node scripts/generate-icons.mjs",
     "cap:sync": "npm run build:mobile && cap sync android",
     "cap:open": "cap open android",
     "cap:apk": "npm run cap:sync && node scripts/run-gradle.mjs assembleDebug",
@@ -45,6 +46,7 @@
   "devDependencies": {
     "@capacitor/cli": "^8.4.2",
     "@firebase/rules-unit-testing": "^5.0.1",
+    "@resvg/resvg-js": "^2.6.2",
     "@types/lodash": "^4.17.21",
     "@types/node": "^22.14.0",
     "@types/react": "^19.1.8",
