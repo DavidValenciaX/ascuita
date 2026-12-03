@@ -1,0 +1,5 @@
+#!/bin/sh
+# Local quality gate (opt-in: npm run hooks:install).
+# Skip once with: git push --no-verify
+echo "pre-push: running npm run check (lint + typecheck + tests)..."
+npm run check
