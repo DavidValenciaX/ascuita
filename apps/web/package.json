@@ -11,7 +11,8 @@
     "icons": "node scripts/generate-icons.mjs",
     "test": "vitest run",
     "test:rules": "vitest run --config vitest.rules.config.ts",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit -p ."
   },
   "engines": {
     "node": ">=20.0.0"

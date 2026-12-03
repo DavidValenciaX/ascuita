@@ -73,7 +73,7 @@ export class AudioStreamer {
     this.outputGain.gain.setValueAtTime(safe, this.context.currentTime);
   }
 
-  async addWorklet<T extends (d: any) => void>(
+  async addWorklet<T extends (ev: MessageEvent) => void>(
     workletName: string,
     workletSrc: string,
     handler: T

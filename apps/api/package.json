@@ -10,7 +10,8 @@
     "start": "node dist/server.js",
     "smoke": "node scripts/smoke-test.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.check.json"
   },
   "engines": {
     "node": ">=20.0.0"

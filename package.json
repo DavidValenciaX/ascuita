@@ -29,11 +29,23 @@
     "smoke:api": "node apps/api/scripts/smoke-test.mjs",
     "test:web": "npm run test -w apps/web",
     "test:rules": "firebase emulators:exec --only firestore --project ascuita-rules-test \"npm run test:rules -w apps/web\"",
-    "smoke:redis": "node apps/api/scripts/upstash-redis-smoke.mjs"
+    "smoke:redis": "node apps/api/scripts/upstash-redis-smoke.mjs",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "npm run typecheck -w apps/api && npm run typecheck -w apps/web",
+    "check": "npm run lint && npm run typecheck && npm test",
+    "check:full": "npm run check && npm run test:rules && npm run build",
+    "hooks:install": "git config core.hooksPath .githooks",
+    "hooks:uninstall": "git config --unset core.hooksPath"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "concurrently": "^9.2.1",
-    "firebase-tools": "^14.7.0"
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "firebase-tools": "^14.7.0",
+    "globals": "^17.15.0",
+    "typescript-eslint": "^8.74.0"
   },
   "engines": {
     "node": ">=20.0.0"

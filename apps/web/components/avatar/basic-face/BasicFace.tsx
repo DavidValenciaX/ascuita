@@ -454,9 +454,9 @@ export default function BasicFace({
       mouse.x =  (clientX / window.innerWidth)  * 2 - 1;
       mouse.y = -(clientY / window.innerHeight) * 2 + 1;
     };
-    window.addEventListener('mousemove', handleMouseMove as any);
-    window.addEventListener('touchstart', handleMouseMove as any);
-    window.addEventListener('touchmove', handleMouseMove as any);
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('touchstart', handleMouseMove);
+    window.addEventListener('touchmove', handleMouseMove);
 
     // ── 7b. Saccades (Rapid eye micro-movements) ─────────────────────────────
     let nextSaccadeTime = performance.now() + 2000;
@@ -641,9 +641,9 @@ export default function BasicFace({
     return () => {
       cancelAnimationFrame(animationId);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('mousemove', handleMouseMove as any);
-      window.removeEventListener('touchstart', handleMouseMove as any);
-      window.removeEventListener('touchmove', handleMouseMove as any);
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('touchstart', handleMouseMove);
+      window.removeEventListener('touchmove', handleMouseMove);
       cleanupEnvironment();
 
       bodyGeom.dispose(); bodyMat.dispose();
@@ -663,6 +663,9 @@ export default function BasicFace({
       resizeRef.current = null;
       renderer.dispose();
     };
+    // The scene is rebuilt only when the theme or quality tier changes. Size and
+    // FOV changes go through resizeRef, and per-frame values are read from refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sceneTheme, qualityTier]);
 
   useEffect(() => {

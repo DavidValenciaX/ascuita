@@ -174,6 +174,16 @@ docker compose -f compose.local.yaml down
 * `npm run mobile:apk:release`: genera un APK release si existe la configuración de firma.
 * `npm run mobile:aab`: genera el AAB release para Google Play.
 
+### Calidad (en local)
+
+Los controles de calidad se ejecutan en local para no consumir minutos de GitHub Actions.
+
+* `npm run check`: lint + typecheck (web, api y tests de api) + tests. Tarda menos de un minuto; ejecútalo antes de cada push.
+* `npm run check:full`: lo anterior más los tests de reglas de Firestore (emulador, requiere Java) y el build completo. Úsalo antes de desplegar.
+* `npm run lint` / `npm run lint:fix`: ESLint sobre todo el monorepo.
+* `npm run typecheck`: `tsc --noEmit` en `apps/web` y `apps/api`.
+* `npm run hooks:install`: activa un hook `pre-push` que ejecuta `npm run check` antes de cada push (opcional; `npm run hooks:uninstall` lo desactiva y `git push --no-verify` lo salta una vez).
+
 ## Despliegue
 
 La arquitectura de despliegue actual es esta:

@@ -65,8 +65,7 @@ function Sidebar() {
       if (openRequestRef.current !== requestId) return;
       console.error('Error loading messages:', error);
     } finally {
-      if (openRequestRef.current !== requestId) return;
-      setLoadingMessages(false);
+      if (openRequestRef.current === requestId) setLoadingMessages(false);
     }
   }
 

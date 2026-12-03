@@ -66,7 +66,7 @@ describe('realtime routing and persistence', () => {
   async function connect(path = '/live/v2', config: object = { instructions: 'Spanish', tools: [], webSearch: true }) {
     const messages: Array<{ type: string; payload?: Record<string, unknown> }> = [];
     socket = await app.injectWS(path);
-    socket.on('message', raw => messages.push(JSON.parse(raw.toString())));
+    socket.on('message', (raw: { toString(): string }) => messages.push(JSON.parse(raw.toString())));
     socket.send(JSON.stringify({ type: 'connect', payload: { config, authToken: 'test-token', agentId: 'agent' } }));
     await vi.waitFor(() => expect(messages.some(message => message.type === 'session.ready' || message.type === 'server_message')).toBe(true));
     return messages;
@@ -97,7 +97,7 @@ describe('realtime routing and persistence', () => {
     mocks.db.mockReturnValue({ doc: () => ({ get: async () => ({ exists: snapshot.exists, data: () => ({ agentId: snapshot.agentId }) }) }) });
     socket = await app.injectWS('/live/v2');
     const messages: unknown[] = [];
-    socket.on('message', raw => messages.push(JSON.parse(raw.toString())));
+    socket.on('message', (raw: { toString(): string }) => messages.push(JSON.parse(raw.toString())));
     socket.send(JSON.stringify({ type: 'connect', payload: {
       config: { instructions: 'Spanish' }, authToken: 'test-token', agentId: 'agent', conversationId: 'old-chat',
       history: [{ role: 'user', text: 'Private old context' }],
@@ -110,7 +110,7 @@ describe('realtime routing and persistence', () => {
     mocks.db.mockReturnValue({ doc: () => ({ get: async () => { throw new Error('Firestore unavailable'); } }) });
     socket = await app.injectWS('/live/v2');
     const messages: unknown[] = [];
-    socket.on('message', raw => messages.push(JSON.parse(raw.toString())));
+    socket.on('message', (raw: { toString(): string }) => messages.push(JSON.parse(raw.toString())));
     socket.send(JSON.stringify({ type: 'connect', payload: {
       config: { instructions: 'Spanish' }, authToken: 'test-token', agentId: 'agent', conversationId: 'old-chat',
     } }));
@@ -123,7 +123,7 @@ describe('realtime routing and persistence', () => {
     else mocks.db.mockReturnValue(null);
     socket = await app.injectWS('/live/v2');
     const messages: unknown[] = [];
-    socket.on('message', raw => messages.push(JSON.parse(raw.toString())));
+    socket.on('message', (raw: { toString(): string }) => messages.push(JSON.parse(raw.toString())));
     socket.send(JSON.stringify({ type: 'connect', payload: {
       config: { instructions: 'Spanish' }, authToken: mode === 'guest' ? null : 'test-token',
       agentId: 'agent', conversationId: 'old-chat', history: [{ role: 'user', text: 'Old context' }],
@@ -157,7 +157,7 @@ describe('realtime routing and persistence', () => {
     }));
     socket = await app.injectWS('/live/v2');
     const messages: unknown[] = [];
-    socket.on('message', raw => messages.push(JSON.parse(raw.toString())));
+    socket.on('message', (raw: { toString(): string }) => messages.push(JSON.parse(raw.toString())));
     socket.send(JSON.stringify({ type: 'connect', payload: { config: { instructions: 'Test' }, authToken: 'test-token' } }));
     await vi.waitFor(() => expect(messages).toContainEqual({ type: 'error', payload: {
       code: 'PROVIDER_CONNECT_FAILED', message: 'Provider connection failed', fatal,
@@ -176,7 +176,7 @@ describe('realtime routing and persistence', () => {
   it('rejects client model overrides before opening an upstream session', async () => {
     socket = await app.injectWS('/live/v2');
     const messages: Array<{ type: string; payload?: { code?: string } }> = [];
-    socket.on('message', raw => messages.push(JSON.parse(raw.toString())));
+    socket.on('message', (raw: { toString(): string }) => messages.push(JSON.parse(raw.toString())));
     socket.send(JSON.stringify({ type: 'connect', payload: { model: 'other', config: { instructions: '' } } }));
     await vi.waitFor(() => expect(messages).toContainEqual(expect.objectContaining({ type: 'error', payload: expect.objectContaining({ code: 'INVALID_MESSAGE' }) })));
     expect(mocks.create).not.toHaveBeenCalled();

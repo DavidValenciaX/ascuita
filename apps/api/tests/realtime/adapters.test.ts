@@ -43,6 +43,9 @@ import type { RealtimeSession } from '../../src/realtime/types.js';
 const sessions: RealtimeSession[] = [];
 const events: RealtimeServerMessage[] = [];
 const onEvent = (event: RealtimeServerMessage) => events.push(event);
+type TranscriptEvent = Extract<RealtimeServerMessage, { type: 'transcript.delta' | 'transcript.final' }>;
+const transcripts = (type: TranscriptEvent['type']) =>
+  events.filter((event): event is TranscriptEvent => event.type === type);
 const memoryTool: ToolDefinition = {
   name: 'save_user_memory', parameters: { type: 'object', properties: { content: { type: 'string' } }, required: ['content'] },
 };
@@ -97,11 +100,11 @@ describe('Gemini adapter', () => {
     handlers().onmessage({ serverContent: { inputTranscription: { text: 'Me llamo ' } } });
     handlers().onmessage({ serverContent: { modelTurn: { parts: [{ inlineData: { mimeType: 'audio/pcm;rate=24000', data: 'AAAAAA==' } }] } } });
     handlers().onmessage({ serverContent: { outputTranscription: { text: 'Hola', finished: true }, turnComplete: true } });
-    expect(events.filter(event => event.type === 'transcript.final' && event.payload.role === 'user')).toEqual([]);
+    expect(transcripts('transcript.final').filter(event => event.payload.role === 'user')).toEqual([]);
     handlers().onmessage({ serverContent: { inputTranscription: { text: 'David', finished: true } } });
-    const finals = events.filter(event => event.type === 'transcript.final').filter(event => event.payload.role === 'user');
+    const finals = transcripts('transcript.final').filter(event => event.payload.role === 'user');
     expect(finals).toEqual([{ type: 'transcript.final', payload: expect.objectContaining({ text: 'Me llamo David' }) }]);
-    const ids = events.filter(event => event.type === 'transcript.delta').filter(event => event.payload.role === 'user').map(event => event.payload.turnId);
+    const ids = transcripts('transcript.delta').filter(event => event.payload.role === 'user').map(event => event.payload.turnId);
     expect(new Set(ids).size).toBe(1);
     expect(finals[0].payload.turnId).toBe(ids[0]);
   });
@@ -128,7 +131,7 @@ describe('Gemini adapter', () => {
     handlers().onmessage({ serverContent: { outputTranscription: { text: 'First', finished: true } } });
     handlers().onmessage({ serverContent: { modelTurn: { parts: [{ text: 'First' }] }, turnComplete: true } });
     handlers().onmessage({ serverContent: { modelTurn: { parts: [{ text: 'Second' }] }, turnComplete: true } });
-    expect(events.filter(event => event.type === 'transcript.final').map(event => event.payload.text)).toEqual(['First', 'Second']);
+    expect(transcripts('transcript.final').map(event => event.payload.text)).toEqual(['First', 'Second']);
   });
 
   it('preserves the legacy open signal and exact function result envelope', async () => {
@@ -154,7 +157,7 @@ describe('Gemini adapter', () => {
       turnComplete: true,
     } });
     expect(events.map(event => event.type)).toEqual(expect.arrayContaining(['session.ready', 'tool.call', 'audio', 'transcript.final', 'turn.complete']));
-    expect(events.filter(event => event.type === 'transcript.final').map(event => event.payload)).toEqual([
+    expect(transcripts('transcript.final').map(event => event.payload)).toEqual([
       expect.objectContaining({ role: 'user', text: 'Hola' }), expect.objectContaining({ role: 'assistant', text: 'Buenos días' }),
     ]);
   });
@@ -350,7 +353,7 @@ describe('Qwen adapter', () => {
     socket.receive({ type: 'response.audio_transcript.done', response_id: 'spoken', transcript: 'Buenos días' });
     socket.receive({ type: 'response.done', response: { id: 'spoken' } });
     socket.receive({ type: 'response.done', response: { id: 'spoken' } });
-    expect(events.filter(event => event.type === 'transcript.final').map(event => event.payload)).toEqual([
+    expect(transcripts('transcript.final').map(event => event.payload)).toEqual([
       { role: 'user', text: 'Hola', turnId: 'user:input' }, { role: 'assistant', text: 'Buenos días', turnId: 'assistant:spoken' },
     ]);
     expect(events.filter(event => event.type === 'audio')).toHaveLength(1);

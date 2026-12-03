@@ -24,7 +24,7 @@
  */
 export type WorkletGraph = {
   node?: AudioWorkletNode;
-  handlers: Array<(this: MessagePort, ev: MessageEvent) => any>;
+  handlers: Array<(this: MessagePort, ev: MessageEvent) => unknown>;
 };
 
 export const registeredWorklets: Map<

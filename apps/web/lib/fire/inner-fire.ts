@@ -168,7 +168,7 @@ export function createInnerFireSystem(
   buildFirePaletteLut(config, avatarColor, paletteLut);
   const root = new THREE.Group();
   let texture = buildFireSpriteTexture(config, avatarColor);
-  let material = new THREE.PointsMaterial({
+  const material = new THREE.PointsMaterial({
     size: config.particles.size,
     map: texture,
     transparent: true,
@@ -177,7 +177,7 @@ export function createInnerFireSystem(
     depthWrite: false,
     vertexColors: true,
   });
-  let points = new THREE.Points(geometry, material);
+  const points = new THREE.Points(geometry, material);
 
   const respawnParticle = (index: number, resetHeight = false) => {
     const base = index * 3;

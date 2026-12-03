@@ -64,7 +64,7 @@ describe.each([
     vi.mocked(securityState.getBlock).mockReturnValue(block.promise);
     socket = await app.injectWS(endpoint);
     const messages: Array<{ type: string; payload?: { message?: string; provider?: string } }> = [];
-    socket.on('message', raw => messages.push(JSON.parse(raw.toString())));
+    socket.on('message', (raw: { toString(): string }) => messages.push(JSON.parse(raw.toString())));
 
     socket.send(JSON.stringify({ type: 'connect', payload: { config: { instructions: '' } } }));
     await setImmediate();
@@ -94,7 +94,7 @@ describe.each([
     vi.mocked(securityState.getBlock).mockReturnValue(block.promise);
     socket = await app.injectWS(endpoint);
     const messages: unknown[] = [];
-    socket.on('message', raw => messages.push(JSON.parse(raw.toString())));
+    socket.on('message', (raw: { toString(): string }) => messages.push(JSON.parse(raw.toString())));
     const serverSocket = [...app.websocketServer.clients][0]!;
     const close = vi.spyOn(serverSocket, 'close');
     socket.send(JSON.stringify({ type: 'connect', payload: { config: {} } }));

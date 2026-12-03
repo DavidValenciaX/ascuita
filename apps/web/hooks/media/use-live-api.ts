@@ -107,7 +107,6 @@ export function useLiveApi({
   const [audioError, setAudioError] = useState<string | null>(null);
   const setTrialExpired = useAuthGate(state => state.setTrialExpired);
   const currentAgent = useAgent(state => state.current);
-  const pendingResume = useConversationResume(state => state.pending);
   const userId = useUser(state => state.uid);
 
   useEffect(() => {
@@ -348,11 +347,8 @@ export function useLiveApi({
   }, [
     authToken,
     client,
-    currentAgent.id,
-    currentAgent.name,
-    pendingResume,
+    currentAgent,
     userId,
-    setConnected,
     config,
   ]);
 
