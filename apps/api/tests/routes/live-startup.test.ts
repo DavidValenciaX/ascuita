@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@google/genai', () => ({ GoogleGenAI: vi.fn() }));
 vi.mock('firebase-admin/firestore', () => ({ FieldValue: {} }));
+// Security rejections are expected in these tests; keep their logs out of the output.
+vi.mock('../../src/lib/abuse-log.js', () => ({ appendAbuseLog: vi.fn() }));
 vi.mock('../../src/lib/firebase-admin.js', () => ({
   isFirebaseAdminConfigured: () => false,
   verifyFirebaseIdToken: vi.fn(),

@@ -11,5 +11,6 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['tests/**/*.test.{ts,tsx}'],
     exclude: ['tests/firestore.rules.test.ts'],
+    setupFiles: ['tests/setup.ts'],
   },
 });
