@@ -25,6 +25,7 @@ import { AudioStreamer } from '../../lib/audio-streamer';
 import { AudioRecorder } from '../../lib/audio-recorder';
 import { registeredWorklets } from '../../lib/audioworklet-registry';
 import { audioContext } from '../../lib/utils';
+import { rememberAudioStarted } from '../../lib/microphone-permission';
 import VolMeterWorket from '../../lib/worklets/vol-meter';
 import { useAgent, useAuthGate, useConversationResume, useUser } from '../../lib/state';
 
@@ -128,6 +129,8 @@ export function useLiveApi({
   const reportAudioError = useCallback((error: unknown) => {
     const name = error && typeof error === 'object' && 'name' in error ? String(error.name) : '';
     if (name === 'AbortError') return;
+    // Stop starting audio automatically once it has failed on this device.
+    rememberAudioStarted(false);
     setAudioError(
       name === 'NotAllowedError' || name === 'SecurityError' ? 'audioPermissionDenied'
         : name === 'NotFoundError' || name === 'NotReadableError' ? 'audioMicrophoneUnavailable'
@@ -176,6 +179,7 @@ export function useLiveApi({
       pendingAudioChunksRef.current = [];
       audioReadyRef.current = true;
       setAudioReady(true);
+      rememberAudioStarted(true);
     } catch (error) {
       if (mountedRef.current) reportAudioError(error);
     } finally {

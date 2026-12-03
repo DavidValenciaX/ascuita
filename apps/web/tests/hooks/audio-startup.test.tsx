@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import EventEmitter from 'eventemitter3';
 
 const mocks = vi.hoisted(() => ({
@@ -15,7 +15,10 @@ const mocks = vi.hoisted(() => ({
   sendToolResults: vi.fn(),
   updateInstructions: vi.fn(),
   stopPlayback: vi.fn(),
+  native: false,
 }));
+
+vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => mocks.native } }));
 
 vi.mock('@/lib/utils', () => ({ audioContext: mocks.audioContext }));
 vi.mock('@/lib/audio-recorder', () => ({ AudioRecorder: class {
@@ -76,6 +79,8 @@ function CaptureAPI() {
 beforeEach(async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.clearAllMocks();
+  mocks.native = false;
+  localStorage.clear();
   mocks.audioContext.mockResolvedValue({ state: 'running', close: vi.fn().mockResolvedValue(undefined) });
   mocks.prepare.mockResolvedValue(undefined);
   mocks.addWorklet.mockResolvedValue(undefined);
@@ -86,9 +91,18 @@ beforeEach(async () => {
   useLanguage.setState({ language: 'es' });
   container = document.createElement('div');
   document.body.append(container);
+  await mount();
+});
+
+async function mount() {
   root = createRoot(container);
   await act(async () => { root.render(<LiveAPIProvider><CaptureAPI /></LiveAPIProvider>); });
-});
+}
+
+async function remount() {
+  await act(async () => root.unmount());
+  await mount();
+}
 
 afterEach(async () => {
   await act(async () => root.unmount());
@@ -329,5 +343,55 @@ describe('explicit audio start', () => {
     await act(async () => container.querySelector('button')!.click());
     expect(api.audioReady).toBe(true);
     expect(mocks.prepare).toHaveBeenCalledTimes(2);
+  });
+
+  it('drops the permission wording when the microphone is already allowed', async () => {
+    Object.defineProperty(navigator, 'permissions', { configurable: true, value: {
+      query: vi.fn().mockResolvedValue({ state: 'granted', addEventListener: vi.fn(), removeEventListener: vi.fn() }),
+    } });
+    onTestFinished(() => { delete (navigator as { permissions?: unknown }).permissions; });
+    await remount();
+    expect(container.querySelector('h1')?.textContent).toBe('Todo listo para conversar con Ascuita');
+    let allow!: () => void;
+    mocks.prepare.mockReturnValue(new Promise<void>(resolve => { allow = resolve; }));
+    await act(async () => container.querySelector('button')!.click());
+    expect(container.textContent).not.toContain('Permite el acceso');
+    await act(async () => { allow(); });
+    expect(api.audioReady).toBe(true);
+  });
+
+  it('starts audio without a tap on Android after it worked once', async () => {
+    await act(async () => container.querySelector('button')!.click());
+    expect(localStorage.getItem('ascuita.audioStartedBefore')).toBe('1');
+    mocks.native = true;
+    mocks.prepare.mockClear();
+    await remount();
+    expect(mocks.prepare).toHaveBeenCalledOnce();
+    expect(api.audioReady).toBe(true);
+    expect(container.querySelector('.audio-welcome')).toBeNull();
+  });
+
+  it('does not auto-start on Android the first time', async () => {
+    mocks.native = true;
+    await remount();
+    expect(mocks.prepare).not.toHaveBeenCalled();
+    expect(container.querySelector('.audio-welcome')).not.toBeNull();
+  });
+
+  it('does not auto-start on the web even after audio worked once', async () => {
+    localStorage.setItem('ascuita.audioStartedBefore', '1');
+    await remount();
+    expect(mocks.prepare).not.toHaveBeenCalled();
+    expect(container.querySelector('.audio-welcome')).not.toBeNull();
+  });
+
+  it('falls back to the button on Android when the remembered permission was revoked', async () => {
+    localStorage.setItem('ascuita.audioStartedBefore', '1');
+    mocks.native = true;
+    mocks.prepare.mockRejectedValueOnce(new DOMException('Denied', 'NotAllowedError'));
+    await remount();
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain('bloqueado');
+    expect(container.querySelector('button')?.textContent).toContain('Volver a intentar');
+    expect(localStorage.getItem('ascuita.audioStartedBefore')).toBeNull();
   });
 });
